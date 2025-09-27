@@ -10,9 +10,9 @@ import { PhantomWalletAdapter } from '@solana/wallet-adapter-wallets';
 
 
 const WalletContextProvider: FC<{ children: ReactNode }> = ({ children }) => {
-    // const network = WalletAdapterNetwork.Devnet;
-    // const endpoint = useMemo(() => clusterApiUrl(network), [network]);
-    const endpoint = useMemo(() => "http://127.0.0.1:8899", []);
+    const network = WalletAdapterNetwork.Devnet;
+    const endpoint = useMemo(() => clusterApiUrl(network), [network]);
+    // const endpoint = useMemo(() => "http://127.0.0.1:8899", []);
 
     const wallets = useMemo(() => [new PhantomWalletAdapter()], []);
 

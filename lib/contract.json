@@ -47,6 +47,30 @@
       ]
     },
     {
+      "name": "join_game",
+      "discriminator": [
+        107,
+        112,
+        18,
+        38,
+        56,
+        173,
+        60,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "game",
+          "writable": true
+        },
+        {
+          "name": "player_two",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "make_move",
       "discriminator": [
         78,
@@ -70,7 +94,7 @@
       ],
       "args": [
         {
-          "name": "move_str",
+          "name": "move_uci",
           "type": "string"
         }
       ]
@@ -94,13 +118,23 @@
   "errors": [
     {
       "code": 6000,
-      "name": "NotPlayerTurn",
-      "msg": "It is not your turn to move."
+      "name": "NotPlayerTurn"
     },
     {
       "code": 6001,
-      "name": "IllegalMove",
-      "msg": "The move you entered is not legal."
+      "name": "IllegalMove"
+    },
+    {
+      "code": 6002,
+      "name": "GameNotActive"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidMoveFormat"
+    },
+    {
+      "code": 6004,
+      "name": "NotPlayerTwo"
     }
   ],
   "types": [
@@ -146,6 +180,9 @@
       "type": {
         "kind": "enum",
         "variants": [
+          {
+            "name": "Pending"
+          },
           {
             "name": "Active"
           },

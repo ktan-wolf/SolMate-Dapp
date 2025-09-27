@@ -53,6 +53,30 @@ export type Contract = {
       ]
     },
     {
+      "name": "joinGame",
+      "discriminator": [
+        107,
+        112,
+        18,
+        38,
+        56,
+        173,
+        60,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "game",
+          "writable": true
+        },
+        {
+          "name": "playerTwo",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "makeMove",
       "discriminator": [
         78,
@@ -76,7 +100,7 @@ export type Contract = {
       ],
       "args": [
         {
-          "name": "moveStr",
+          "name": "moveUci",
           "type": "string"
         }
       ]
@@ -100,13 +124,23 @@ export type Contract = {
   "errors": [
     {
       "code": 6000,
-      "name": "notPlayerTurn",
-      "msg": "It is not your turn to move."
+      "name": "notPlayerTurn"
     },
     {
       "code": 6001,
-      "name": "illegalMove",
-      "msg": "The move you entered is not legal."
+      "name": "illegalMove"
+    },
+    {
+      "code": 6002,
+      "name": "gameNotActive"
+    },
+    {
+      "code": 6003,
+      "name": "invalidMoveFormat"
+    },
+    {
+      "code": 6004,
+      "name": "notPlayerTwo"
     }
   ],
   "types": [
@@ -152,6 +186,9 @@ export type Contract = {
       "type": {
         "kind": "enum",
         "variants": [
+          {
+            "name": "pending"
+          },
           {
             "name": "active"
           },
