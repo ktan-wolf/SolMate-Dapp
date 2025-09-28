@@ -10,6 +10,7 @@ import { Contract } from '@/lib/contract';
 import { PublicKey } from '@solana/web3.js';
 import idl from '@/lib/contract.json';
 import { useWallet } from '@solana/wallet-adapter-react';
+import { useParams } from 'next/navigation';
 
 const PROGRAM_ID = "DNZxPFmGYe8K17RQ4g2VaAcasvBwGUeq8CYLDshCDGnB";
 
@@ -23,19 +24,24 @@ const ChessboardDynamic = dynamic(
 );
 
 // This component receives the gameId from the URL params
-export default function GamePage({ params }: { params: { gameId: string } }) {
+export default function GamePage() {
     const [gameAccount, setGameAccount] = useState<any | null>(null);
+    const [lastMove, setLastMove] = useState<{from: string, to: string} | null>(null);
     const provider = useAnchorProvider();
     const { publicKey } = useWallet();
+    const params = useParams();
+    const gameId = params?.gameId;
 
     // The game's public key is now derived from the URL
     const gamePublicKey = useMemo(() => {
+        if(!gameId) return null;
+
         try {
-            return new PublicKey(params.gameId);
+            return new PublicKey(gameId);
         } catch {
             return null;
         }
-    }, [params.gameId]);
+    }, [gameId]);
 
     const program = useMemo(() => {
         if (provider) {
@@ -80,9 +86,26 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
         } catch (error) { console.error("Error making move:", error); }
     };
 
-    const onPieceDrop = (sourceSquare: string, targetSquare: string) => {
-        makeMove(`${sourceSquare}${targetSquare}`);
-        return true;
+    const onPieceDrop = async (sourceSquare: string, targetSquare: string) => {
+        if (!gameAccount || !program || !provider?.wallet?.publicKey) return false;
+
+        const moveUci = `${sourceSquare}${targetSquare}`;
+
+        try {
+            await program.methods
+                .makeMove(moveUci)
+                .accounts({ game: gamePublicKey, player: provider.wallet.publicKey })
+                .rpc();
+
+            // Refresh the game state after move
+            const updatedAccount = await program.account.game.fetch(gamePublicKey);
+            setGameAccount(updatedAccount);
+            setLastMove({ from: sourceSquare, to: targetSquare });
+            return true; // allow the move visually
+        } catch (err) {
+            console.error("Move failed:", err);
+            return false; // reject move visually
+        }
     };
 
     const playerRole = useMemo(() => {
@@ -118,6 +141,12 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
                         id="SolMateChessboard"
                         position={gameAccount.board}
                         onPieceDrop={onPieceDrop}
+                        boardOrientation={playerRole === 'player2' ? 'black' : 'white'}
+                        customBoardStyle={{ borderRadius: '8px', boxShadow: '0 5px 15px rgba(0,0,0,0.5)' }}
+                        customSquareStyles={lastMove ? {
+                            [lastMove.from]: { backgroundColor: 'rgba(0,255,0,0.4)' },
+                            [lastMove.to]: { backgroundColor: 'rgba(255,0,0,0.4)' }
+                        } : {}}
                         isDraggablePiece={({ piece }) => {
                             if (gameAccount.state.hasOwnProperty('active') || gameAccount.state.hasOwnProperty('check')) {
                                 const isWhiteTurn = gameAccount.turn === 1;
